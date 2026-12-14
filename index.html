@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-time="evening" data-season="spring">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#a7c9d8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="data:," />
+    <title>Tokyo Rider</title>
+    <script>
+      // The page is the colour of the mist from the first paint (src/style.css), so it marks the
+      // conditions the game will open with, as src/main.ts picks them: the address's, or else the
+      // ones chosen last (never in the frame-rate test), or else the usual ones above.
+      try {
+        const address = new URLSearchParams(location.search);
+        const pick = (key, names) => {
+          const named = (text) => names.find((n) => n === (text ?? '').trim().toLowerCase());
+          return named(address.get(key)) ?? (address.has('perf') ? undefined : named(localStorage.getItem(`tokyo-rider.${key}`)));
+        };
+        const html = document.documentElement;
+        html.dataset.time = pick('time', ['evening', 'night']) ?? html.dataset.time;
+        html.dataset.season = pick('season', ['spring', 'winter']) ?? html.dataset.season;
+        // A phone browser's bar takes the mist's colour too, before the stylesheet is in: the four
+        // --mist colours of src/style.css (a test keeps them equal).
+        const mist = { 'evening spring': '#a7c9d8', 'night spring': '#161c40', 'evening winter': '#c4d6e3', 'night winter': '#1c2348' };
+        document.querySelector('meta[name="theme-color"]').content = mist[`${html.dataset.time} ${html.dataset.season}`];
+      } catch {
+        // Storage can be blocked, for example in private windows: the usual mist holds.
+      }
+    </script>
+    <script type="module" crossorigin src="./assets/index-CG3xifr_.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-5rjIK4kL.css">
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="speedometer"><span class="speed"><b>0</b> km/h</span><span class="distance">0 m</span></div>
+    <button id="map" type="button" aria-label="Stamp book" title="Stamp book: B"><canvas></canvas></button>
+    <p id="near" role="status"></p>
+    <div id="thumb" hidden><i></i></div>
+    <p id="hint"></p>
+    <nav>
+      <button id="auto" type="button" aria-pressed="false">Auto-ride</button>
+      <button id="pause" type="button" title="Pause: Esc or P">Pause</button>
+      <button id="music" type="button" aria-pressed="true" title="Radio: M turns it off and on, Q changes station">Radio</button>
+    </nav>
+    <p id="playing" role="status"><b></b> <span></span></p>
+    <div id="stamped" role="status"></div>
+    <div id="menu" role="dialog" aria-modal="true" hidden></div>
+    <div id="fade" class="first">
+      <div id="loading" aria-live="polite">
+        <h1>Tokyo Rider</h1>
+        <div class="line"><i></i></div>
+        <p></p>
+      </div>
+    </div>
+  </body>
+</html>

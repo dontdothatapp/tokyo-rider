@@ -28,18 +28,23 @@
         // Storage can be blocked, for example in private windows: the usual mist holds.
       }
     </script>
-    <script type="module" crossorigin src="./assets/index-bT4VV3kD.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BuunBmNU.css">
+    <script type="module" crossorigin src="./assets/index-DloGDVl0.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Do8ZZR_j.css">
   </head>
   <body>
     <canvas id="view"></canvas>
-    <div id="speedometer"><span class="speed"><b>0</b> km/h</span><span class="distance">0 m</span></div>
+    <canvas id="rush" aria-hidden="true"></canvas>
+    <div id="speedometer"><span class="speed"><b>0</b> <span class="unit">km/h</span></span><span class="distance">0 m</span></div>
     <button id="map" type="button" aria-label="Stamp book" title="Stamp book: B"><canvas></canvas></button>
     <p id="near" role="status"></p>
     <div id="thumb" hidden><i></i></div>
     <p id="hint"></p>
-    <!-- On a touch screen these three show their pictures, elsewhere their words (src/style.css). -->
+    <!-- On a touch screen these four show their pictures, elsewhere their words (src/style.css). -->
     <nav>
+      <button id="stampbook" type="button" title="Stamp book: B">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 18.5V6a2 2 0 0 1 2-2h11v13H7.5a2 2 0 0 0-2 2 2 2 0 0 0 2 2h11" /><circle cx="12.4" cy="10.3" r="3.1" /><path d="M11.2 10.3h2.4" /></svg>
+        <span>Stamp book</span>
+      </button>
       <button id="auto" type="button" aria-pressed="false" title="Auto-ride: E">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.6" cy="16" r="3.9" /><circle cx="18.4" cy="16" r="3.9" /><path d="M5.6 16 9 8.8h6.4L18.4 16M9 8.8l3 7.2H5.6M12 16l3.4-7.2L14.7 6h2.8M7.2 6.4h3.2M9 8.8 8.4 6.4" /></svg>
         <span>Auto-ride</span>

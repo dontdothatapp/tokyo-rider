@@ -5,8 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#a7c9d8" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <link rel="icon" href="data:," />
     <title>Tokyo Rider</title>
+    <meta name="description" content="A calm browser game about cycling through the backstreets of an endless, made-up Tokyo. No install, no account: press Ride." />
+    <!-- The seal of the title screen (src/title.ts); public/ is made from it, and a test keeps them equal. -->
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <!-- What a shared link shows: the title screen without its list (public/og.png). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Tokyo Rider" />
+    <meta property="og:description" content="A calm ride through an endless, made-up Tokyo. Play it in the browser, on a computer or a phone." />
+    <meta property="og:url" content="https://dontdothatapp.github.io/tokyo-rider/" />
+    <meta property="og:image" content="https://dontdothatapp.github.io/tokyo-rider/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tokyo Rider: a boy on a city bike in a lane of low houses at sunset" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script>
       // The page is the colour of the mist from the first paint (src/style.css), so it marks the
       // conditions the game will open with, as src/main.ts picks them: the address's, or else the
@@ -28,8 +41,8 @@
         // Storage can be blocked, for example in private windows: the usual mist holds.
       }
     </script>
-    <script type="module" crossorigin src="./assets/index-xGjjMwsX.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CsN6_CR3.css">
+    <script type="module" crossorigin src="./assets/index-BEe84Qeg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DGbNVe0T.css">
   </head>
   <body>
     <canvas id="view"></canvas>

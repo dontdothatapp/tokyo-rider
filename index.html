@@ -22,27 +22,168 @@
     <meta name="twitter:card" content="summary_large_image" />
     <script>
       // The page is the colour of the mist from the first paint (src/style.css), so it marks the
-      // conditions the game will open with, as src/main.ts picks them: the address's, or else the
-      // ones chosen last (never in the frame-rate test), or else the usual ones above.
+      // look the game will open in, by the rule of openingLook in src/conditions.ts (a test keeps
+      // the two equal): the look the address names, or else a winter night while the title's
+      // first line is Deliver presents (December to 6 January, or ?christmas), or else the usual
+      // spring evening above. Without a title (?ride, ?perf) only ?christmas makes a winter night.
       try {
         const address = new URLSearchParams(location.search);
-        const pick = (key, names) => {
-          const named = (text) => names.find((n) => n === (text ?? '').trim().toLowerCase());
-          return named(address.get(key)) ?? (address.has('perf') ? undefined : named(localStorage.getItem(`tokyo-rider.${key}`)));
-        };
+        const named = (key, names) => names.find((n) => n === (address.get(key) ?? '').trim().toLowerCase());
+        const time = named('time', ['evening', 'night']);
+        const season = named('season', ['spring', 'winter']);
+        const day = new Date();
+        const inSeason = day.getMonth() === 11 || (day.getMonth() === 0 && day.getDate() <= 6);
+        const asked = address.has('christmas');
+        const atOnce = address.has('ride') || address.has('perf');
+        const delivers = atOnce ? asked : !time && !season && (asked || inSeason);
         const html = document.documentElement;
-        html.dataset.time = pick('time', ['evening', 'night']) ?? html.dataset.time;
-        html.dataset.season = pick('season', ['spring', 'winter']) ?? html.dataset.season;
+        html.dataset.time = delivers ? 'night' : (time ?? html.dataset.time);
+        html.dataset.season = delivers ? 'winter' : (season ?? html.dataset.season);
         // A phone browser's bar takes the mist's colour too, before the stylesheet is in: the four
         // --mist colours of src/style.css (a test keeps them equal).
         const mist = { 'evening spring': '#a7c9d8', 'night spring': '#161c40', 'evening winter': '#c4d6e3', 'night winter': '#1c2348' };
         document.querySelector('meta[name="theme-color"]').content = mist[`${html.dataset.time} ${html.dataset.season}`];
       } catch {
-        // Storage can be blocked, for example in private windows: the usual mist holds.
+        // Should anything here fail, the usual mist holds until src/main.ts marks the page.
       }
     </script>
-    <script type="module" crossorigin src="./assets/index-BEe84Qeg.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DGbNVe0T.css">
+    <script id="start-watch">
+      // If the game cannot start, the loading screen says so in plain words, with a Reload button,
+      // instead of staying an empty mist for ever. This part needs nothing of the game, so it also
+      // works when the game's script never came, and it is written for old browsers too (no arrow
+      // functions, no const). It notices by itself a script or stylesheet of the page's own that
+      // did not load, and a game that draws no frame: none at all once its script has run, or none
+      // any more after an error. The game reports the rest through window.startWatch
+      // (src/startup.ts, and a test runs this script against it): no WebGL 2, a town that cannot
+      // be built, every frame it draws while it starts, and the moment the first title or ride is
+      // on screen, after which nothing is ever shown.
+      (function () {
+        var WORDS = {
+          load: ['A part of the game did not load, perhaps because the connection dropped.', 'Reload the page to try again.'],
+          graphics: ['This browser could not start the 3D graphics the game is drawn with (WebGL 2).', 'Try a newer or another browser, or switch on hardware acceleration in the browser’s settings, and reload.'],
+          town: ['The streets of the town could not be built.', 'Reload the page to try again. If it happens again, try another browser.'],
+          error: ['Something went wrong while the game was starting.', 'Reload the page. If it happens again, try a newer or another browser.'],
+          old: ['This browser is too old for the game.', 'Try a current Chrome, Firefox, Safari or Edge.']
+        };
+        var failed = '';
+        var started = false;
+        var beats = 0;
+        var button = null;
+        var plain = function (address) {
+          return String(address || '').replace(/[?#].*$/, '');
+        };
+        var page = plain(location.href);
+        var folder = page.replace(/[^\/]*$/, '');
+        // A file of the game's own: in the page's folder or under it, and not the page itself.
+        var own = function (address) {
+          return plain(address).indexOf(folder) === 0 && plain(address) !== page;
+        };
+        var show = function () {
+          var html = document.documentElement;
+          var night = html.getAttribute('data-time') === 'night';
+          var bar = document.querySelector('meta[name="theme-color"]');
+          // Every colour and size is written here, so it reads the same without the stylesheet:
+          // the words in the ink or the paper of src/style.css, on the mist.
+          var mist = (bar && bar.getAttribute('content')) || (night ? '#1c2348' : '#a7c9d8');
+          var ink = night ? '#f7ecdd' : '#1b111d';
+          var logo = document.querySelector('#loading svg');
+          var layer = document.createElement('div');
+          layer.id = 'start-failed';
+          layer.setAttribute('role', 'alert');
+          layer.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:10000;display:flex;overflow:auto;box-sizing:border-box;padding:24px;pointer-events:auto;-webkit-user-select:text;user-select:text;font:500 15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center;background:' + mist + ';color:' + ink;
+          layer.innerHTML =
+            '<div style="margin:auto;max-width:27em">' +
+            '<p style="margin:0;font:600 12px/1 system-ui,sans-serif;letter-spacing:0.22em;text-transform:uppercase;opacity:0.7">Tokyo Rider</p>' +
+            '<h2 style="margin:26px 0 12px;font:500 26px/1.2 Iowan Old Style,Palatino Linotype,Palatino,Georgia,serif">The game could not start</h2>' +
+            '<p style="margin:0 0 6px">' + WORDS[failed][0] + '</p>' +
+            '<p style="margin:0 0 26px;opacity:0.72">' + WORDS[failed][1] + '</p>' +
+            '<button type="button" style="font:600 15px/1 system-ui,sans-serif;padding:13px 30px;border:0;border-radius:99px;cursor:pointer;background:' + ink + ';color:' + mist + '">Reload</button>' +
+            '</div>';
+          // The name as the loading screen draws it, where the game got far enough to draw it.
+          if (logo) {
+            logo = logo.cloneNode(true);
+            logo.style.cssText = 'display:block;width:200px;height:auto;margin:0 auto;overflow:visible';
+            layer.firstChild.replaceChild(logo, layer.firstChild.firstChild);
+          }
+          document.body.appendChild(layer);
+          button = layer.querySelector('button');
+          button.focus();
+        };
+        var fail = function (why) {
+          if (failed || started) return;
+          watch.failed = failed = WORDS[why] ? why : 'error';
+          if (document.body) show();
+          else document.addEventListener('DOMContentLoaded', show);
+        };
+        var soon = window.requestAnimationFrame || function (then) {
+          setTimeout(then, 100);
+        };
+        // The end only if the game has stopped: while it still draws frames (it counts them
+        // here until it has started), the start goes on, whatever was thrown. Asked on the
+        // browser's own frames, so a tab that is hidden, and draws nothing, is not judged.
+        var judge = function () {
+          var seen = beats;
+          var frames = 0;
+          var check = function () {
+            if (failed || started || beats !== seen) return;
+            if (++frames > 4) fail('error');
+            else soon(check);
+          };
+          soon(check);
+        };
+        var onError = function (e) {
+          var from = e.target;
+          if (from && from !== window && from.tagName) {
+            // A file that did not come. Only the page's own script and stylesheet end the start:
+            // a model, a picture or a music track has its stand-in in the game.
+            if ((from.tagName === 'SCRIPT' && own(from.src)) || (from.tagName === 'LINK' && /stylesheet/i.test(from.rel) && own(from.href))) fail('load');
+            return;
+          }
+          // Something threw. Before the game's first frame that says nothing yet (an add-on of
+          // the browser may throw while the game still loads); the game is judged when its script
+          // has run, below.
+          if (beats) judge();
+        };
+        // The page's scripts have all run by now, the game's too: a game that threw as it started,
+        // or that the browser could not read, has asked for no frame.
+        document.addEventListener('DOMContentLoaded', judge);
+        // Once the words are up nothing reaches the game behind them: no key starts its radio.
+        var hush = function (e) {
+          if (!failed) return;
+          e.stopImmediatePropagation();
+          if (e.type === 'click' && e.target === button) location.reload();
+        };
+        var HUSHED = ['keydown', 'keyup', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'];
+        var each = function (act) {
+          for (var i = 0; i < HUSHED.length; i++) act(HUSHED[i], hush, true);
+        };
+        var watch = (window.startWatch = {
+          failed: '',
+          fail: fail,
+          beat: function () {
+            beats++;
+          },
+          started: function () {
+            if (failed) return;
+            started = true;
+            window.removeEventListener('error', onError, true);
+            each(function (type, heard, first) {
+              window.removeEventListener(type, heard, first);
+            });
+          }
+        });
+        window.addEventListener('error', onError, true);
+        each(function (type, heard, first) {
+          window.addEventListener(type, heard, first);
+        });
+      })();
+    </script>
+    <!-- A browser that knows no modules never runs the game's script, and gives no error either. -->
+    <script nomodule>
+      if (window.startWatch) window.startWatch.fail('old');
+    </script>
+    <script type="module" crossorigin src="./assets/index-BQkOTMCh.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bj6j5a7z.css">
   </head>
   <body>
     <canvas id="view"></canvas>
@@ -66,7 +207,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="thick" d="M8.5 6v12M15.5 6v12" /></svg>
         <span>Pause</span>
       </button>
-      <button id="music" type="button" aria-pressed="true" title="Radio: M turns it off and on, Q changes station">
+      <button id="music" type="button" aria-pressed="true" title="Radio: 1 to 9 choose a station, 0 turns it off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2.5" /><circle cx="8.4" cy="14.5" r="2.5" /><path d="M6.5 9 17 4.5M14.5 13h3.2M14.5 16.2h3.2" /><path class="off" d="M3.5 3.5l17 17" /></svg>
         <span>Radio</span>
       </button>
@@ -79,12 +220,14 @@
       </button>
       <button id="skid" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="thick" d="M6.5 20.5C6.5 13 9 8 14.5 3.5M12.5 20.5c0-6 1.5-9.5 6-13" /></svg>
-        <span>Skid</span>
+        <span>Drift</span>
       </button>
     </div>
     <p id="playing" role="status"><b></b> <span></span></p>
     <div id="stamped" role="status"></div>
     <div id="delivered" role="status"></div>
+    <!-- An easter egg: the offer of a can of coffee beside a vending machine, and what was bought (src/coffee.ts). -->
+    <div id="coffee"></div>
     <div id="menu" role="dialog" aria-modal="true" hidden></div>
     <div id="fade" class="first">
       <div id="loading" aria-live="polite">
